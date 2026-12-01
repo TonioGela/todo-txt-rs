@@ -136,22 +136,29 @@ pub struct Store {
     pub done: PathBuf,
 }
 
+/// Home directory. Windows has no HOME in most shells; USERPROFILE is its home directory.
+pub fn home() -> PathBuf {
+    PathBuf::from(
+        env::var_os("HOME")
+            .or_else(|| env::var_os("USERPROFILE"))
+            .unwrap_or_default(),
+    )
+}
+
+/// A setting from the environment, else from `~/.todo/config` or `~/.todo.cfg`.
+pub fn setting(key: &str) -> Option<String> {
+    let home = home();
+    let text = [home.join(".todo/config"), home.join(".todo.cfg")]
+        .iter()
+        .find_map(|p| fs::read_to_string(p).ok())
+        .unwrap_or_default();
+    env::var(key).ok().or_else(|| parse_config(&text).remove(key))
+}
+
 impl Store {
     pub fn locate() -> Store {
-        // Windows has no HOME in most shells; USERPROFILE is its home directory.
-        let home = PathBuf::from(
-            env::var_os("HOME")
-                .or_else(|| env::var_os("USERPROFILE"))
-                .unwrap_or_default(),
-        );
-        let text = [home.join(".todo/config"), home.join(".todo.cfg")]
-            .iter()
-            .find_map(|p| fs::read_to_string(p).ok())
-            .unwrap_or_default();
-        let cfg = parse_config(&text);
-        let get = |k: &str| env::var(k).ok().or_else(|| cfg.get(k).cloned()).map(PathBuf::from);
-
-        let dir = get("TODO_DIR").unwrap_or_else(|| home.join(".todo"));
+        let get = |k: &str| setting(k).map(PathBuf::from);
+        let dir = get("TODO_DIR").unwrap_or_else(|| home().join(".todo"));
         Store {
             todo: get("TODO_FILE").unwrap_or_else(|| dir.join("todo.txt")),
             done: get("DONE_FILE").unwrap_or_else(|| dir.join("done.txt")),

@@ -1,6 +1,6 @@
 # todo-txt-rs
 
-![todo-txt-rs in action](todo.gif)
+![todo-txt-rs in action](https://raw.githubusercontent.com/TonioGela/todo-txt-rs/main/todo.gif)
 
 An inline terminal UI for [todo.txt](https://todotxt.org/). It reads and writes the same files as `todo.sh`, filters by project, context and priority, and keeps the todo directory in sync with git.
 
@@ -28,6 +28,26 @@ In order of precedence:
 3. `~/.todo` is the default directory
 
 If the todo file lives in a git repository, the app runs `git pull --rebase --autostash` when it starts. Every change is committed on its own (`todo: add ...`, `todo: done ...`, and so on), and the commit is pushed straight away.
+
+## Settings
+
+Settings are read from environment variables first, then from `~/.todo/config` (the same file `todo.sh` uses, with `KEY=value` lines):
+
+- `TODO_HEIGHT`: rows the app takes in the terminal. Default `17`.
+- `TODO_THEME`: color theme, one of `nord` (default), `gruvbox` or `solarized`, or the name of your own theme (below). An unknown name falls back to `nord` with a message on the status line.
+
+### Custom themes
+
+A theme is a file `~/.todo/themes/<name>.theme` with one `key = #rrggbb` per line. Keys you leave out keep their nord color, and `#` at the start of a line is a comment:
+
+```
+# ~/.todo/themes/mine.theme
+bg = #1d1f21
+accent = #81a2be
+priority_a = #cc6666
+```
+
+Then set `TODO_THEME=mine`. A theme file with the same name as a built-in one wins over it. The keys are `bg`, `fg`, `muted`, `border`, `accent`, `selected_bg`, `selected_fg`, `project`, `context`, `error`, `priority_a`, `priority_b` and `priority_c`. A bad line shows its line number on the status line.
 
 ### Install
 
@@ -98,7 +118,13 @@ nix-build              # builds ./result/bin/todo
 cargo build --release   # binary at target/release/todo
 ```
 
-To install it on your `PATH`:
+To install it on your `PATH` from crates.io (once the first release is published):
+
+```sh
+cargo install todo-txt-rs  # installs ~/.cargo/bin/todo
+```
+
+Or from a local checkout:
 
 ```sh
 cargo install --path .  # installs ~/.cargo/bin/todo

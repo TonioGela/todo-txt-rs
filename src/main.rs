@@ -25,6 +25,14 @@ use ui::Theme;
 
 const HEIGHT: u16 = 17;
 
+/// Rows the app takes in the terminal: `TODO_HEIGHT`, else `HEIGHT`. Junk and zero fall back.
+fn height() -> u16 {
+    todo::setting("TODO_HEIGHT")
+        .and_then(|h| h.trim().parse().ok())
+        .filter(|&h| h > 0)
+        .unwrap_or(HEIGHT)
+}
+
 /// Byte offset of char position `pos` in `s`; the end of `s` when `pos` is past it.
 fn byte_at(s: &str, pos: usize) -> usize {
     s.char_indices().nth(pos).map_or(s.len(), |(b, _)| b)
@@ -432,6 +440,13 @@ fn main() -> io::Result<()> {
         .filter(|d| d.join(".git").exists());
 
     let mut status = String::new();
+    let mut theme = Theme::nord();
+    if let Some(name) = todo::setting("TODO_THEME") {
+        match ui::load_theme(&name) {
+            Ok(t) => theme = t,
+            Err(e) => status = e,
+        }
+    }
     if let Some(repo) = &repo {
         if let Err(e) = git(repo, &["pull", "--rebase", "--autostash"]) {
             status = format!("pull failed: {e}");
@@ -453,7 +468,7 @@ fn main() -> io::Result<()> {
         prompt: Prompt::Add,
         cursor: 0,
         status,
-        theme: Theme::nord(),
+        theme,
     };
     app.clamp();
 
@@ -462,7 +477,7 @@ fn main() -> io::Result<()> {
     let mut terminal = Terminal::with_options(
         CrosstermBackend::new(io::stdout()),
         TerminalOptions {
-            viewport: Viewport::Inline(HEIGHT),
+            viewport: Viewport::Inline(height()),
         },
     )?;
     let result = run(&mut terminal, &mut app);
