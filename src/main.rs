@@ -23,14 +23,18 @@ use ratatui::{
 use todo::{Axis, Store};
 use ui::Theme;
 
-const HEIGHT: u16 = 17;
+/// Default number of todo rows shown in the list.
+const HEIGHT: u16 = 10;
 
-/// Rows the app takes in the terminal: `TODO_HEIGHT`, else `HEIGHT`. Junk and zero fall back.
-fn height() -> u16 {
-    todo::setting("TODO_HEIGHT")
+/// Terminal rows for `TODO_HEIGHT` todo rows (else `HEIGHT`) plus the chrome: the border (2) and
+/// the keymap line (1), and the tabs and values rows (4) when there are axes to filter by.
+/// Junk and zero fall back.
+fn height(has_axes: bool) -> u16 {
+    let rows = todo::setting("TODO_HEIGHT")
         .and_then(|h| h.trim().parse().ok())
         .filter(|&h| h > 0)
-        .unwrap_or(HEIGHT)
+        .unwrap_or(HEIGHT);
+    rows + if has_axes { 7 } else { 3 }
 }
 
 /// Byte offset of char position `pos` in `s`; the end of `s` when `pos` is past it.
@@ -477,7 +481,7 @@ fn main() -> io::Result<()> {
     let mut terminal = Terminal::with_options(
         CrosstermBackend::new(io::stdout()),
         TerminalOptions {
-            viewport: Viewport::Inline(height()),
+            viewport: Viewport::Inline(height(!app.visible().is_empty())),
         },
     )?;
     let result = run(&mut terminal, &mut app);
