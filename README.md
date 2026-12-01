@@ -1,6 +1,6 @@
 # todo-txt-rs
 
-![todo-txt-rs in action](todo.gif)
+![todo-txt-rs in action](https://raw.githubusercontent.com/TonioGela/todo-txt-rs/main/todo.gif)
 
 An inline terminal UI for [todo.txt](https://todotxt.org/). It reads and writes the same files as `todo.sh`, filters by project, context and priority, and keeps the todo directory in sync with git.
 
@@ -105,7 +105,13 @@ nix-build              # builds ./result/bin/todo
 cargo build --release   # binary at target/release/todo
 ```
 
-To install it on your `PATH`:
+To install it on your `PATH` from crates.io (once the first release is published):
+
+```sh
+cargo install todo-txt-rs  # installs ~/.cargo/bin/todo
+```
+
+Or from a local checkout:
 
 ```sh
 cargo install --path .  # installs ~/.cargo/bin/todo

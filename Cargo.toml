@@ -6,6 +6,8 @@ description = "Inline ratatui front-end for todo.txt, synced with git"
 license = "MIT"
 repository = "https://github.com/TonioGela/todo-txt-rs"
 readme = "README.md"
+# Ship only what builds the binary; the GIF, CI and Nix files stay in the repository.
+include = ["src/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE"]
 keywords = ["todo", "todo-txt", "tui", "ratatui", "cli"]
 categories = ["command-line-utilities"]
 
