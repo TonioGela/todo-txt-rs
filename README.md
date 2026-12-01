@@ -34,7 +34,20 @@ If the todo file lives in a git repository, the app runs `git pull --rebase --au
 Settings are read from environment variables first, then from `~/.todo/config` (the same file `todo.sh` uses, with `KEY=value` lines):
 
 - `TODO_HEIGHT`: rows the app takes in the terminal. Default `17`.
-- `TODO_THEME`: color theme, one of `nord` (default), `gruvbox` or `solarized`. An unknown name falls back to `nord` with a message on the status line.
+- `TODO_THEME`: color theme, one of `nord` (default), `gruvbox` or `solarized`, or the name of your own theme (below). An unknown name falls back to `nord` with a message on the status line.
+
+### Custom themes
+
+A theme is a file `~/.todo/themes/<name>.theme` with one `key = #rrggbb` per line. Keys you leave out keep their nord color, and `#` at the start of a line is a comment:
+
+```
+# ~/.todo/themes/mine.theme
+bg = #1d1f21
+accent = #81a2be
+priority_a = #cc6666
+```
+
+Then set `TODO_THEME=mine`. A theme file with the same name as a built-in one wins over it. The keys are `bg`, `fg`, `muted`, `border`, `accent`, `selected_bg`, `selected_fg`, `project`, `context`, `error`, `priority_a`, `priority_b` and `priority_c`. A bad line shows its line number on the status line.
 
 ### Install
 

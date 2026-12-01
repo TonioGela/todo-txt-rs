@@ -442,9 +442,9 @@ fn main() -> io::Result<()> {
     let mut status = String::new();
     let mut theme = Theme::nord();
     if let Some(name) = todo::setting("TODO_THEME") {
-        match Theme::by_name(&name) {
-            Some(t) => theme = t,
-            None => status = format!("unknown theme {name}, using nord"),
+        match ui::load_theme(&name) {
+            Ok(t) => theme = t,
+            Err(e) => status = e,
         }
     }
     if let Some(repo) = &repo {

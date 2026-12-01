@@ -137,7 +137,7 @@ pub struct Store {
 }
 
 /// Home directory. Windows has no HOME in most shells; USERPROFILE is its home directory.
-fn home() -> PathBuf {
+pub fn home() -> PathBuf {
     PathBuf::from(
         env::var_os("HOME")
             .or_else(|| env::var_os("USERPROFILE"))
