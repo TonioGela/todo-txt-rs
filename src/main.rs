@@ -440,6 +440,13 @@ fn main() -> io::Result<()> {
         .filter(|d| d.join(".git").exists());
 
     let mut status = String::new();
+    let mut theme = Theme::nord();
+    if let Some(name) = todo::setting("TODO_THEME") {
+        match Theme::by_name(&name) {
+            Some(t) => theme = t,
+            None => status = format!("unknown theme {name}, using nord"),
+        }
+    }
     if let Some(repo) = &repo {
         if let Err(e) = git(repo, &["pull", "--rebase", "--autostash"]) {
             status = format!("pull failed: {e}");
@@ -461,7 +468,7 @@ fn main() -> io::Result<()> {
         prompt: Prompt::Add,
         cursor: 0,
         status,
-        theme: Theme::nord(),
+        theme,
     };
     app.clamp();
 

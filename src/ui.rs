@@ -11,7 +11,7 @@ use crate::{todo::{self, Axis}, App, Prompt};
 
 const HELP: &str = "tab axis · ←/→ value · ↑/↓ move · x done · a add · e edit · d show done · / filter · q quit";
 
-/// Every color the UI uses. `nord()` is the default; add more constructors for other palettes.
+/// Every color the UI uses. Pick one by name with `by_name`, set by `TODO_THEME`.
 pub struct Theme {
     pub bg: Color,
     pub fg: Color,
@@ -32,6 +32,56 @@ const fn rgb(hex: u32) -> Color {
 }
 
 impl Theme {
+    /// A built-in theme by name, ignoring case. `None` for unknown names.
+    pub fn by_name(name: &str) -> Option<Theme> {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "nord" => Some(Theme::nord()),
+            "gruvbox" => Some(Theme::gruvbox()),
+            "solarized" => Some(Theme::solarized()),
+            _ => None,
+        }
+    }
+
+    pub fn gruvbox() -> Theme {
+        Theme {
+            bg: rgb(0x282828),          // bg0
+            fg: rgb(0xEBDBB2),          // fg1
+            muted: rgb(0x928374),       // gray
+            border: rgb(0x504945),      // bg2
+            accent: rgb(0x83A598),      // blue
+            selected_bg: rgb(0x3C3836), // bg1
+            selected_fg: rgb(0xFBF1C7), // fg0
+            project: rgb(0xB8BB26),     // green
+            context: rgb(0xD3869B),     // purple
+            error: rgb(0xFB4934),       // bright red
+            priorities: [
+                rgb(0xFB4934), // bright red
+                rgb(0xFE8019), // bright orange
+                rgb(0xFABD2F), // bright yellow
+            ],
+        }
+    }
+
+    pub fn solarized() -> Theme {
+        Theme {
+            bg: rgb(0x002B36),          // base03
+            fg: rgb(0x839496),          // base0
+            muted: rgb(0x586E75),       // base01
+            border: rgb(0x586E75),      // base01
+            accent: rgb(0x268BD2),      // blue
+            selected_bg: rgb(0x073642), // base02
+            selected_fg: rgb(0xFDF6E3), // base3
+            project: rgb(0x859900),     // green
+            context: rgb(0x6C71C4),     // violet
+            error: rgb(0xDC322F),       // red
+            priorities: [
+                rgb(0xDC322F), // red
+                rgb(0xCB4B16), // orange
+                rgb(0xB58900), // yellow
+            ],
+        }
+    }
+
     pub fn nord() -> Theme {
         Theme {
             bg: rgb(0x2E3440),          // nord0
@@ -212,4 +262,16 @@ fn line_spans(line: &str, t: &Theme) -> Line<'static> {
         spans.push(Span::styled(word.to_string(), style));
     }
     Line::from(spans)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Theme;
+
+    #[test]
+    fn theme_names_resolve_ignoring_case() {
+        assert!(Theme::by_name(" Gruvbox ").is_some());
+        assert!(Theme::by_name("SOLARIZED").is_some());
+        assert!(Theme::by_name("nope").is_none());
+    }
 }

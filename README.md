@@ -34,6 +34,7 @@ If the todo file lives in a git repository, the app runs `git pull --rebase --au
 Settings are read from environment variables first, then from `~/.todo/config` (the same file `todo.sh` uses, with `KEY=value` lines):
 
 - `TODO_HEIGHT`: rows the app takes in the terminal. Default `17`.
+- `TODO_THEME`: color theme, one of `nord` (default), `gruvbox` or `solarized`. An unknown name falls back to `nord` with a message on the status line.
 
 ### Install
 
