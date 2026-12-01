@@ -29,6 +29,12 @@ In order of precedence:
 
 If the todo file lives in a git repository, the app runs `git pull --rebase --autostash` when it starts. Every change is committed on its own (`todo: add ...`, `todo: done ...`, and so on), and the commit is pushed straight away.
 
+## Settings
+
+Settings are read from environment variables first, then from `~/.todo/config` (the same file `todo.sh` uses, with `KEY=value` lines):
+
+- `TODO_HEIGHT`: rows the app takes in the terminal. Default `17`.
+
 ### Install
 
 
