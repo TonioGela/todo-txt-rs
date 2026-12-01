@@ -62,27 +62,28 @@ Then set `TODO_THEME=mine`. A theme file with the same name as a built-in one wi
 
 ## Installing with Nix
 
-### Npins
-Track the repository with [npins](https://github.com/andir/npins):
+### Tack
+Pin the repository with `tack` from your configuration directory:
 
 ```sh
-npins add github TonioGela todo-txt-rs --name todo-txt-rs
+tack add todo-txt-rs github:TonioGela/todo-txt-rs --fetch --tag 'v{version}'
+tack update
 ```
 
-This pins the latest GitHub release. It needs a release to exist, so it fails until a `v*` tag has been pushed.
+This follows the newest `v*` release. Leave out `--tag 'v{version}'` to follow the latest commit on `main`.
 
 Then use the pin in your `default.nix`:
 
 ```nix
 let
-  sources = import ./npins;
-  pkgs = import sources.nixpkgs { };
-  todo = import sources.todo-txt-rs { inherit pkgs; };
+  pins = import ./.tack;
+  pkgs = import pins.nixpkgs { };
+  todo = import pins.todo-txt-rs { inherit pkgs; };
 in
 todo
 ```
 
-Run `npins update todo-txt-rs` to move to the latest release. To track the latest commit on `main` instead, add `--branch main` to the `npins add` command.
+Run `tack update` to move to the newest release.
 
 From your own Nix configuration, fetch the repository with `fetchFromGitHub`. Use a commit or tag in `rev`; `hash` starts as `lib.fakeHash`, and Nix prints the right value on the first build:
 
@@ -105,7 +106,7 @@ in
 
 ## Building with Nix
 
-The build uses the `nixpkgs` pinned in `npins/`. No flakes are needed.
+The build uses the `nixpkgs` pinned in `.tack/`. No flakes are needed.
 
 ```sh
 nix-build              # builds ./result/bin/todo
