@@ -1,7 +1,7 @@
-# Builds todo-txt-rs with the nixpkgs pinned in npins/ (see README.md).
+# Builds todo-txt-rs with the nixpkgs pinned in .tack/ (see README.md).
 # Takes an optional `pkgs`, so other Nix code can call it with `callPackage`.
 {
-  pkgs ? import (import ./npins).nixpkgs { },
+  pkgs ? import (import ./.tack).nixpkgs { },
 }:
 let
   cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
