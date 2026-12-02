@@ -47,7 +47,25 @@ accent = #81a2be
 priority_a = #cc6666
 ```
 
-Then set `TODO_THEME=mine`. A theme file with the same name as a built-in one wins over it. The keys are `bg`, `fg`, `muted`, `border`, `accent`, `selected_bg`, `selected_fg`, `project`, `context`, `error`, `priority_a`, `priority_b` and `priority_c`. A bad line shows its line number on the status line.
+Then set `TODO_THEME=mine`. A theme file with the same name as a built-in one wins over it. A bad line shows its line number on the status line.
+
+| Key | Colors |
+|---|---|
+| `bg` | Background of the whole app |
+| `fg` | Plain text, and the values not selected in the filter |
+| `muted` | Done items, the help line, and the inactive filter tabs |
+| `border` | The frame and the rules under the tabs and values |
+| `accent` | The active tab, the prompt, and the filter note under the keymap |
+| `selected_bg` | Background of the selected todo and selected filter value |
+| `selected_fg` | Text of the selected todo and selected filter value |
+| `project` | `+project` words |
+| `context` | `@context` words |
+| `error` | The status line messages |
+| `priority_a` | The `(A)` marker at the start of a line |
+| `priority_b` | The `(B)` marker at the start of a line |
+| `priority_c` | The `(C)` marker at the start of a line |
+
+Priorities below C keep the `fg` color.
 
 # Installing
 
@@ -81,13 +99,12 @@ cargo install --path .  # installs ~/.cargo/bin/todo
 ## Installing with Nix
 
 ### Npins
+
 Track the repository with [npins](https://github.com/andir/npins):
 
 ```sh
 npins add github TonioGela todo-txt-rs --name todo-txt-rs
 ```
-
-This pins the latest GitHub release. It needs a release to exist, so it fails until a `v*` tag has been pushed.
 
 Then use the pin in your `default.nix`:
 
@@ -103,6 +120,7 @@ todo
 Run `npins update todo-txt-rs` to move to the latest release. To track the latest commit on `main` instead, add `--branch main` to the `npins add` command.
 
 ### Tack
+
 Pin the repository with `tack` from your configuration directory:
 
 ```sh
@@ -116,18 +134,18 @@ Then use the pin in your `default.nix`:
 
 ```nix
 let
-  pins = import ./.tack;
-  pkgs = import pins.nixpkgs { };
-  todo = import pins.todo-txt-rs { inherit pkgs; };
+  tack = import ./.tack;
+  pkgs = import tack.nixpkgs { };
+  todo = import tack.todo-txt-rs { inherit pkgs; };
 in
 todo
 ```
 
 Run `tack update` to move to the newest release.
 
-From your own Nix configuration, fetch the repository with `fetchFromGitHub`. Use a commit or tag in `rev`; `hash` starts as `lib.fakeHash`, and Nix prints the right value on the first build:
-
 ### fetchFromGithub
+
+From your own Nix configuration, fetch the repository with `fetchFromGitHub`. Use a commit or tag in `rev`; `hash` starts as `lib.fakeHash`, and Nix prints the right value on the first build:
 
 ```nix
 let
@@ -146,14 +164,15 @@ in
 
 ### flakes
 
-Nope :innocent:
+```sh
+nix run github:TonioGela/todo-txt-rs
+```
 
 ## Building with Nix
 
-The build uses the `nixpkgs` pinned in `.tack/`. No flakes are needed.
+The build uses the `nixpkgs` pinned in `.tack/`. No flakes needed.
 
 ```sh
 nix-build              # builds ./result/bin/todo
 ./result/bin/todo
 ```
-
