@@ -36,7 +36,7 @@ Settings are read from environment variables first, then from `~/.todo/config` (
 - `TODO_HEIGHT`: todo rows shown in the list. Default `10`. The app adds the rows for its border, keymap and, when the file has projects, contexts or priorities, the filter tabs, so the terminal space it takes is a little larger.
 - `TODO_THEME`: color theme, one of `nord` (default), `gruvbox` or `solarized`, or the name of your own theme (below). An unknown name falls back to `nord` with a message on the status line.
 
-### Custom themes
+## Custom themes
 
 A theme is a file `~/.todo/themes/<name>.theme` with one `key = #rrggbb` per line. Keys you leave out keep their nord color, and `#` at the start of a line is a comment:
 
@@ -49,7 +49,7 @@ priority_a = #cc6666
 
 Then set `TODO_THEME=mine`. A theme file with the same name as a built-in one wins over it. The keys are `bg`, `fg`, `muted`, `border`, `accent`, `selected_bg`, `selected_fg`, `project`, `context`, `error`, `priority_a`, `priority_b` and `priority_c`. A bad line shows its line number on the status line.
 
-### Install
+# Installing
 
 
 ## Requirements
@@ -60,7 +60,47 @@ Then set `TODO_THEME=mine`. A theme file with the same name as a built-in one wi
 - **A terminal with raw mode and ANSI support.** Windows Terminal or the classic console on Windows 10 and later.
 - **Home directory:** `$HOME`, or `%USERPROFILE%` on Windows when `HOME` is unset. Config files and the default `.todo` directory are looked up there.
 
+## Installing without Nix
+
+To install it on your `PATH` from crates.io:
+
+```sh
+cargo install todo-txt-rs  # installs ~/.cargo/bin/todo
+```
+
+```sh
+cargo build --release   # binary at target/release/todo
+```
+
+Or from a local checkout:
+
+```sh
+cargo install --path .  # installs ~/.cargo/bin/todo
+```
+
 ## Installing with Nix
+
+### Npins
+Track the repository with [npins](https://github.com/andir/npins):
+
+```sh
+npins add github TonioGela todo-txt-rs --name todo-txt-rs
+```
+
+This pins the latest GitHub release. It needs a release to exist, so it fails until a `v*` tag has been pushed.
+
+Then use the pin in your `default.nix`:
+
+```nix
+let
+  sources = import ./npins;
+  pkgs = import sources.nixpkgs { };
+  todo = import sources.todo-txt-rs { inherit pkgs; };
+in
+todo
+```
+
+Run `npins update todo-txt-rs` to move to the latest release. To track the latest commit on `main` instead, add `--branch main` to the `npins add` command.
 
 ### Tack
 Pin the repository with `tack` from your configuration directory:
@@ -104,6 +144,10 @@ in
 }
 ```
 
+### flakes
+
+Nope :innocent:
+
 ## Building with Nix
 
 The build uses the `nixpkgs` pinned in `.tack/`. No flakes are needed.
@@ -113,20 +157,3 @@ nix-build              # builds ./result/bin/todo
 ./result/bin/todo
 ```
 
-### Without Nix
-
-```sh
-cargo build --release   # binary at target/release/todo
-```
-
-To install it on your `PATH` from crates.io:
-
-```sh
-cargo install todo-txt-rs  # installs ~/.cargo/bin/todo
-```
-
-Or from a local checkout:
-
-```sh
-cargo install --path .  # installs ~/.cargo/bin/todo
-```
