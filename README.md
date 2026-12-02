@@ -119,7 +119,7 @@ nix-build              # builds ./result/bin/todo
 cargo build --release   # binary at target/release/todo
 ```
 
-To install it on your `PATH` from crates.io (once the first release is published):
+To install it on your `PATH` from crates.io:
 
 ```sh
 cargo install todo-txt-rs  # installs ~/.cargo/bin/todo
